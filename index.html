@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Car Lot Audio Scanner - Listening Practice</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0b0f19;
+            color: #f1f5f9;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow-x: hidden;
+        }
+        .tech-hud {
+            font-family: 'Orbitron', sans-serif;
+        }
+        /* Custom Keyframe Animations */
+        @keyframes sweep-line {
+            0% { transform: translateY(0); opacity: 0.1; }
+            50% { opacity: 0.7; }
+            100% { transform: translateY(100%); opacity: 0.1; }
+        }
+        .scanner-beam {
+            animation: sweep-line 4s linear infinite;
+        }
+        @keyframes card-correct {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); filter: brightness(1.3); }
+            100% { transform: scale(1); }
+        }
+        .correct-pop {
+            animation: card-correct 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.25) forwards;
+        }
+        @keyframes card-shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .error-shake {
+            animation: card-shake 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-2 sm:p-4">
+
+    <div class="w-full max-w-md md:max-w-5xl bg-slate-900 rounded-[2.5rem] shadow-2xl border-4 border-slate-800 overflow-hidden flex flex-col md:flex-row min-h-[680px]">
+        
+        <!-- LEFT PANEL: AUDITOR HUD & FINANCIAL GLOSSARY -->
+        <div class="w-full md:w-5/12 bg-slate-950 p-5 flex flex-col justify-between border-b md:border-b-0 md:border-r-4 border-slate-800">
+            <div>
+                <!-- Brand Badge -->
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="bg-emerald-600 text-slate-950 p-2.5 rounded-2xl shadow-lg shadow-emerald-500/20 flex items-center justify-center">
+                        <i class="fa-solid fa-calculator text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xs font-black uppercase tracking-widest text-emerald-400 tech-hud">AUTO SCANNER v2.0</h1>
+                        <p class="text-[10px] text-slate-400">Financial Listening Auditor</p>
+                    </div>
+                </div>
+
+                <!-- Session Performance Scoreboard -->
+                <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800/80 mb-5 relative overflow-hidden">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Audits Checked</span>
+                        <span id="progress-val-text" class="text-xs text-indigo-400 font-extrabold tech-hud">0 / 4 cleared</span>
+                    </div>
+                    <div class="flex items-baseline gap-1.5">
+                        <span id="player-score-xp" class="text-3xl font-black text-emerald-400 tracking-tight tech-hud">0 XP</span>
+                        <span class="text-[9px] text-slate-500 font-black uppercase tracking-wider">AUDIT LEVEL</span>
+                    </div>
+                    <!-- ProgressBar -->
+                    <div class="w-full bg-slate-800 h-2.5 mt-3 rounded-full overflow-hidden p-[1px]">
+                        <div id="shift-progress-bar" class="bg-gradient-to-r from-emerald-500 to-indigo-500 h-full w-0 transition-all duration-500 rounded-full"></div>
+                    </div>
+                </div>
+
+                <!-- Financial Consumer Glossary (Scaffolding Unit 7 terms) -->
+                <div class="space-y-3">
+                    <span class="text-[10px] uppercase font-black text-slate-500 tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-graduation-cap text-emerald-400"></i> Financial Guide
+                    </span>
+
+                    <div class="bg-slate-900/40 p-3 rounded-xl border border-slate-800/80">
+                        <span class="text-xs font-bold text-slate-200">taxes & fees (noun)</span>
+                        <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+                            Extra money paid to the government and the dealer (e.g., <span class="italic text-slate-300">"The base price is $27,500, but with taxes it is $29,785."</span>).
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-900/40 p-3 rounded-xl border border-slate-800/80">
+                        <span class="text-xs font-bold text-slate-200">interest rate (noun)</span>
+                        <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+                            The percentage charge paid to borrow money (e.g., <span class="italic text-slate-300">"The interest rate on the TV loan is 24 percent."</span>).
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-900/40 p-3 rounded-xl border border-slate-800/80">
+                        <span class="text-xs font-bold text-slate-200">borrow (verb) / savings (noun)</span>
+                        <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">
+                            To use bank money and pay it back later. <span class="text-emerald-400 font-bold">Savings</span> is the money you keep in the bank.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Speaker rate controls -->
+            <div class="mt-6 pt-3 border-t border-slate-800 flex justify-between items-center text-[11px] text-slate-400">
+                <button onclick="toggleAudioSpeed()" class="hover:text-emerald-400 transition-colors flex items-center gap-1.5 font-bold">
+                    <i class="fa-solid fa-sliders"></i> Reader Speed: <span id="speed-label">Normal</span>
+                </button>
+                <button onclick="openHelpModal()" class="hover:text-emerald-400 transition-colors font-bold flex items-center gap-1">
+                    <i class="fa-solid fa-circle-question"></i> Help Terminal
+                </button>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL: INTERACTIVE DEALERSHIP CABINET -->
+        <div class="w-full md:w-7/12 p-3 sm:p-5 flex flex-col justify-between bg-slate-900 relative">
+            
+            <!-- Terminal Header -->
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="active-profile-title" class="text-[10px] font-black uppercase tracking-widest text-slate-300 tech-hud">CUSTOMER FILE: Ken & Julie</span>
+                </div>
+                <button id="transcription-toggle-btn" onclick="toggleTranscriptionBox()" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 text-[10px] text-emerald-400 hover:text-emerald-300 font-black px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1.5 uppercase">
+                    <i class="fa-solid fa-file-lines"></i> Show Transcription
+                </button>
+            </div>
+
+            <!-- CUSTOMER AUDIO PLAYBACK PANEL WITH VECTOR CLIENT FACE -->
+            <div id="client-audio-panel" class="my-4 bg-slate-950/70 border border-slate-800/80 rounded-2xl p-4 flex items-center gap-4 relative overflow-hidden">
+                <!-- Laser scanner light simulation inside speech box -->
+                <div class="absolute inset-0 bg-[linear-gradient(rgba(16,185,129,0.03)_2px,transparent_2px)] bg-[size:100%_8px] pointer-events-none"></div>
+
+                <!-- SVG customer avatar representation -->
+                <div class="relative w-16 h-16 bg-slate-900 rounded-xl flex items-center justify-center border border-slate-800 shrink-0">
+                    <svg id="customer-face-svg" class="w-14 h-14 mt-1 transition-all duration-300" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Head base -->
+                        <circle cx="50" cy="50" r="28" fill="#fbcfe8" id="skin-node" />
+                        <!-- Eyebrows -->
+                        <path id="eyebrow-left" d="M32,40 Q38,37 44,40" stroke="#4c1d95" stroke-width="2.5" stroke-linecap="round" fill="none" />
+                        <path id="eyebrow-right" d="M56,40 Q62,37 68,40" stroke="#4c1d95" stroke-width="2.5" stroke-linecap="round" fill="none" />
+                        <!-- Eyes -->
+                        <circle id="eye-left" cx="40" cy="48" r="3" fill="#1e1b4b" />
+                        <circle id="eye-right" cx="60" cy="48" r="3" fill="#1e1b4b" />
+                        <!-- Mouth curve -->
+                        <path id="client-mouth" d="M42,64 Q50,72 58,64" stroke="#1e1b4b" stroke-width="3" stroke-linecap="round" fill="none" />
+                    </svg>
+                </div>
+
+                <div class="flex-grow flex flex-col justify-center">
+                    <span class="text-[8px] uppercase tracking-wider text-slate-500 font-extrabold block">Spoken Statement Player</span>
+                    <p id="player-status-bubble" class="text-xs text-slate-300 font-medium italic mt-0.5">"Click the play button to hear the customer's financial details."</p>
+                    
+                    <button onclick="playCustomerAudio()" class="mt-2.5 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black px-4 py-2 rounded-xl text-xs flex items-center gap-2 self-start transition-all shadow-md shadow-emerald-500/10">
+                        <i class="fa-solid fa-volume-high"></i> PLAY STATEMENT
+                    </button>
+                </div>
+            </div>
+
+            <!-- TRANSCRIPTION HELPER COMPONENT (Hidden by default) -->
+            <div id="transcription-holder-panel" class="mb-4 bg-slate-950/40 border border-slate-800 rounded-xl p-3.5 text-center min-h-[64px] flex flex-col justify-center hidden">
+                <span class="text-[8px] uppercase tracking-wider text-emerald-500 font-extrabold block mb-1">Visual Transcription Helper</span>
+                <p id="transcription-text-box" class="text-xs text-slate-300 leading-relaxed font-semibold italic">
+                    Janet gets home before she eats dinner...
+                </p>
+            </div>
+
+            <!-- THE SCANNING DIGITAL TERMINAL GRID (Static Matrix) -->
+            <div class="relative bg-slate-950 border border-slate-800 rounded-3xl p-4 overflow-hidden my-2 min-h-[220px]">
+                
+                <!-- Laser Sweep Beam Line -->
+                <div class="absolute inset-x-0 top-0 h-[2px] bg-emerald-500/40 shadow-[0_0_8px_#10b981] scanner-beam pointer-events-none z-10"></div>
+                
+                <span class="text-[8px] uppercase tracking-wider text-slate-500 font-extrabold block text-center mb-3">Numerical Matrix Terminal</span>
+
+                <!-- 4x3 Grid of financial blocks -->
+                <div id="terminal-numeric-grid" class="grid grid-cols-3 gap-2.5">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- AUDIT REPORT CHECKLIST (Shows targets to verify) -->
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 mt-3">
+                <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-800">
+                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider tech-hud flex items-center gap-1.5">
+                        <i class="fa-solid fa-list-check text-emerald-400"></i> Verification Targets Check
+                    </span>
+                    <span id="active-checker-status" class="text-[9px] text-amber-500 font-bold transition-all lowercase">
+                        Scan the audio targets
+                    </span>
+                </div>
+
+                <!-- Dynamic Target Checklist bubbles -->
+                <div id="checklist-holder" class="flex flex-wrap gap-2 justify-center">
+                    <!-- Generated dynamically -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ONBOARDING GUIDE MODAL -->
+    <div id="tutorial-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 rounded-[2.5rem] max-w-sm w-full p-6 shadow-2xl border-4 border-slate-800 text-center">
+            <div class="w-16 h-16 bg-emerald-500/10 text-emerald-400 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl border border-emerald-500/20">
+                <i class="fa-solid fa-volume-high animate-pulse"></i>
+            </div>
+            <h3 class="font-black text-2xl text-white tracking-wide tech-hud">AUTO SCANNER</h3>
+            <p class="text-sm text-slate-400 mt-1 mb-6">
+                Audit financial records by listening to client summaries and selecting their values!
+            </p>
+            <div class="space-y-3 text-left text-xs text-slate-300 mb-6 bg-slate-950 p-4 rounded-2xl border border-slate-800 leading-relaxed font-medium">
+                <div class="flex gap-3">
+                    <span class="font-extrabold text-emerald-400 tech-hud">1.</span>
+                    <span>Click <strong class="text-white">"PLAY STATEMENT"</strong> to hear the customer's financial details.</span>
+                </div>
+                <div class="flex gap-3">
+                    <span class="font-extrabold text-emerald-400 tech-hud">2.</span>
+                    <span>Listen for numbers, interest rates, or payment durations spoken in the text.</span>
+                </div>
+                <div class="flex gap-3">
+                    <span class="font-extrabold text-emerald-400 tech-hud">3.</span>
+                    <span>Tap the matching numerical cards on the grid to verify the audit checklist!</span>
+                </div>
+            </div>
+            <button onclick="closeHelpModal()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black py-4 px-6 rounded-2xl transition-all shadow-lg shadow-emerald-500/20 tech-hud tracking-wider uppercase">
+                Initialize Scanner
+            </button>
+        </div>
+    </div>
+
+    <!-- SUMMARY ASSESSMENT OVERLAY REPORT CARD -->
+    <div id="evaluation-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 rounded-[2.5rem] max-w-md w-full p-6 md:p-8 shadow-2xl border-4 border-slate-800 text-center">
+            <div class="w-20 h-20 bg-emerald-500/10 text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-4 text-4xl border border-emerald-500/20 animate-pulse">
+                <i class="fa-solid fa-clipboard-check"></i>
+            </div>
+            <h3 class="font-black text-3xl text-white tracking-tight tech-hud">AUDIT COMPLETED</h3>
+            <span class="text-xs uppercase tracking-widest font-extrabold text-emerald-400">Chief Dealership Accountant</span>
+
+            <p class="text-sm text-slate-400 mt-2 mb-6 leading-relaxed">
+                You successfully verified high-stakes numbers, loan terms, and interest rates across all client accounts! Excellent consumer fluency.
+            </p>
+
+            <div class="bg-slate-950 p-5 rounded-2xl border border-slate-800 flex justify-around mb-6 text-center">
+                <div>
+                    <span class="block text-xs font-semibold text-slate-500">Agendas Audited</span>
+                    <span class="text-2xl font-black text-indigo-400 tech-hud" id="final-completed-val">0 / 0</span>
+                </div>
+                <div class="border-l border-slate-800"></div>
+                <div>
+                    <span class="block text-xs font-semibold text-slate-500 font-medium">Session Score</span>
+                    <span class="text-2xl font-black text-emerald-400 tech-hud" id="final-xp-val">400 XP</span>
+                </div>
+            </div>
+
+            <button onclick="restartSystemsShift()" class="w-full bg-gradient-to-r from-emerald-500 to-indigo-600 hover:from-emerald-600 hover:to-indigo-700 text-slate-950 font-black py-4 px-6 rounded-2xl transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 tech-hud tracking-widest uppercase">
+                <i class="fa-solid fa-rotate-left"></i> Run Another Session
+            </button>
+        </div>
+    </div>
+
+    <!-- Alert / System notification status toast -->
+    <div id="system-hud-toast" class="fixed top-4 left-1/2 -translate-x-1/2 bg-slate-950 text-white text-xs font-bold px-4 py-3.5 rounded-2xl shadow-2xl border-2 border-slate-800 flex items-center gap-2.5 transform translate-y-[-100px] opacity-0 transition-all duration-300 z-50">
+        <i id="toast-icon" class="fa-solid fa-circle-exclamation text-indigo-400"></i>
+        <span id="toast-message">Assembling schedule logistics...</span>
+    </div>
+
+    <script>
+        // --- ADULT ESOL UNIT 7 LESSON A AUDIO AUDITING DATABASE (Pages 84 / 85) ---
+        const CONVERSATIONS_DB = [
+            {
+                id: 1,
+                profileName: "Ken & Julie's New Car",
+                spokenStatement: "Ken and Julie are looking at cars. Ken wants to buy a new car that costs over twenty-seven thousand five hundred dollars. Julie thinks that they cannot afford to spend that much money. Their savings is twenty-eight thousand dollars, and they need to borrow two thousand five hundred dollars. The interest rate is five percent, and they can take five years to pay off the loan.",
+                // Correct target numbers in spoken content
+                correctTargets: ["$27,500", "$28,000", "$2,500", "5%", "5 years"],
+                // Matrix setup (targets + distractors, shuffled on layout render)
+                matrixPool: ["$27,500", "$28,000", "$2,500", "5%", "5 years", "24%", "36%", "$1,200", "$950", "6 months", "$30,500", "36 months"],
+                gender: "male",
+                skinColor: "#ffdbac"
+            },
+            {
+                id: 2,
+                profileName: "Sofia's New Refrigerator",
+                spokenStatement: "Sofia wants to buy a new refrigerator, but she cannot afford it. Jackie thinks Sofia should buy it on credit. Sofia does not want to get into debt because they already have to pay off their car loan. Jackie suggests looking in the newspaper to find a used refrigerator for nine hundred fifty dollars instead of a new one for one thousand two hundred dollars.",
+                correctTargets: ["$950", "$1,200"],
+                matrixPool: ["$950", "$1,200", "$27,500", "$2,500", "5%", "24%", "6 months", "36 months", "$28,000", "$30,500", "0%", "12 months"],
+                gender: "female",
+                skinColor: "#fbcfe8"
+            },
+            {
+                id: 3,
+                profileName: "Dora's TV installment loan",
+                spokenStatement: "Dora wants to buy a television for one thousand five hundred dollars, but she only has five hundred fifty dollars. The interest rate on the television loan is twenty-four percent for thirty-six months. The monthly payment is thirty-six dollars.",
+                correctTargets: ["$1,500", "$550", "24%", "36 months", "$36"],
+                matrixPool: ["$1,500", "$550", "24%", "36 months", "$36", "$1,200", "$950", "5%", "5 years", "12 months", "$30,500", "6 months"],
+                gender: "female",
+                skinColor: "#ffdbac"
+            },
+            {
+                id: 4,
+                profileName: "Su-lin's Auto Loan",
+                spokenStatement: "Su-lin wants to buy a used car that costs thirty thousand five hundred dollars. Her balance in her savings account is twenty-eight thousand dollars. She needs to borrow two thousand five hundred dollars from the bank.",
+                correctTargets: ["$30,500", "$28,000", "$2,500"],
+                matrixPool: ["$30,500", "$28,000", "$2,500", "$27,500", "$1,200", "$950", "5%", "24%", "5 years", "$36", "36 months", "$550"],
+                gender: "female",
+                skinColor: "#e0ac69"
+            }
+        ];
+
+        // --- GAME SYSTEM CONTROL VARIABLES ---
+        let levelsPool = [...CONVERSATIONS_DB];
+        let activeIdx = 0;
+        let successfulAudits = 0;
+        let auditMistakes = 0;
+        let speakingTempo = 0.95; // ESOL speech helper speed
+        let transcriptionVisible = false;
+
+        // Current verification target lists
+        let levelCorrectTargets = [];
+        let levelCompletedMatches = [];
+
+        // --- WEB AUDIO ARCADE CABINET OSCILLATORS ---
+        const CabinetAudio = {
+            playTick: function() {
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, ctx.currentTime);
+                    gain.gain.setValueAtTime(0.04, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.05);
+                } catch(e) {}
+            },
+            playMatchSuccess: function() {
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc1 = ctx.createOscillator();
+                    const osc2 = ctx.createOscillator();
+                    const gain = ctx.createGain();
+
+                    osc1.type = 'sine';
+                    osc1.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+                    osc1.frequency.setValueAtTime(659.25, ctx.currentTime + 0.08); // E5
+                    osc1.frequency.setValueAtTime(783.99, ctx.currentTime + 0.16); // G5
+
+                    osc2.type = 'triangle';
+                    osc2.frequency.setValueAtTime(1046.50, ctx.currentTime); // C6
+                    osc2.frequency.setValueAtTime(1318.51, ctx.currentTime + 0.08); // E6
+
+                    gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+
+                    osc1.connect(gain);
+                    osc2.connect(gain);
+                    gain.connect(ctx.destination);
+
+                    osc1.start();
+                    osc2.start();
+                    osc1.stop(ctx.currentTime + 0.35);
+                    osc2.stop(ctx.currentTime + 0.35);
+                } catch(e) {}
+            },
+            playAuditCertified: function() {
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc = ctx.createOscillator();
+                    const noise = ctx.createOscillator();
+                    const gain = ctx.createGain();
+
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(160, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(45, ctx.currentTime + 0.25);
+
+                    noise.type = 'sawtooth';
+                    noise.frequency.setValueAtTime(320, ctx.currentTime);
+                    noise.frequency.exponentialRampToValueAtTime(20, ctx.currentTime + 0.35);
+
+                    gain.gain.setValueAtTime(0.18, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+
+                    osc.connect(gain);
+                    noise.connect(gain);
+                    gain.connect(ctx.destination);
+
+                    osc.start();
+                    noise.start();
+                    osc.stop(ctx.currentTime + 0.35);
+                    noise.stop(ctx.currentTime + 0.35);
+                } catch(e) {}
+            },
+            playBuzzerWarning: function() {
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(130, ctx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(80, ctx.currentTime + 0.35);
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.35);
+                } catch(e) {}
+            }
+        };
+
+        // --- INITIALIZER TERMINAL ---
+        window.addEventListener('load', () => {
+            shuffleDatabase(levelsPool);
+
+            if (!localStorage.getItem('esol_auto_scanner_onboarding')) {
+                openHelpModal();
+            } else {
+                closeHelpModal();
+            }
+        });
+
+        // --- LEVEL TRANSITION FLOWS ---
+        function loadCustomerLevel() {
+            if (activeIdx >= levelsPool.length) {
+                concludeSystemsShift();
+                return;
+            }
+
+            const data = levelsPool[activeIdx];
+
+            // 1. Set Title & Transcription Helpers
+            const activeProfileTitle = document.getElementById('active-profile-title');
+            if (activeProfileTitle) {
+                activeProfileTitle.innerText = `CUSTOMER FILE: ${data.profileName}`;
+            }
+
+            const transcriptionTextBox = document.getElementById('transcription-text-box');
+            if (transcriptionTextBox) {
+                transcriptionTextBox.innerText = `"${data.spokenStatement}"`;
+            }
+
+            // Reset checklist state trackers
+            levelCorrectTargets = [...data.correctTargets];
+            levelCompletedMatches = [];
+
+            // 2. Render dynamic numerical matrix board
+            renderNumericGrid(data);
+
+            // 3. Render checklist layout
+            renderVerificationChecklist();
+
+            // 4. Reset salesman SVG expression
+            renderClientSVG(data);
+
+            // Progress HUD statistics
+            const progressValText = document.getElementById('progress-val-text');
+            if (progressValText) {
+                progressValText.innerText = `${activeIdx} / ${levelsPool.length} cleared`;
+            }
+            const progressPercent = (activeIdx / levelsPool.length) * 100;
+            const shiftProgressBar = document.getElementById('shift-progress-bar');
+            if (shiftProgressBar) {
+                shiftProgressBar.style.width = `${progressPercent}%`;
+            }
+
+            const statusIndicator = document.getElementById('active-checker-status');
+            if (statusIndicator) {
+                statusIndicator.innerText = `Audit pending. Play statement...`;
+                statusIndicator.className = "text-[9px] text-amber-500 font-bold transition-all lowercase";
+            }
+
+            const statusBubble = document.getElementById('player-status-bubble');
+            if (statusBubble) {
+                statusBubble.innerText = `"Click the play button to hear the customer's financial details."`;
+            }
+
+            CabinetAudio.playTick();
+        }
+
+        // --- DYNAMIC SVG AVATAR MAKER ---
+        function renderClientSVG(data) {
+            const skinNode = document.getElementById('skin-node');
+            if (skinNode) skinNode.setAttribute('fill', data.skinColor);
+
+            const eyebrowL = document.getElementById('eyebrow-left');
+            const eyebrowR = document.getElementById('eyebrow-right');
+            const mouth = document.getElementById('client-mouth');
+
+            if (eyebrowL && eyebrowR && mouth) {
+                // Sad initial eyebrows slant & flat mouth curve
+                eyebrowL.setAttribute('d', "M32,42 Q38,39 44,43");
+                eyebrowR.setAttribute('d', "M56,43 Q62,39 68,42");
+                mouth.setAttribute('d', "M42,66 Q50,62 58,66");
+            }
+        }
+
+        function triggerSVGSuccessExpression() {
+            const eyebrowL = document.getElementById('eyebrow-left');
+            const eyebrowR = document.getElementById('eyebrow-right');
+            const mouth = document.getElementById('client-mouth');
+
+            if (eyebrowL && eyebrowR && mouth) {
+                eyebrowL.setAttribute('d', "M32,38 Q38,35 44,38");
+                eyebrowR.setAttribute('d', "M56,38 Q62,35 68,38");
+                mouth.setAttribute('d', "M42,60 Q50,70 58,60");
+            }
+        }
+
+        // --- RENDER INTERACTIVE SECTOR BOARDS ---
+        function renderNumericGrid(data) {
+            const grid = document.getElementById('terminal-numeric-grid');
+            if (!grid) return;
+            grid.innerHTML = "";
+
+            // Shuffle matrixPool so options positions randomize dynamically
+            const shuffledPool = [...data.matrixPool].sort(() => Math.random() - 0.5);
+
+            shuffledPool.forEach((val) => {
+                const btn = document.createElement('button');
+                btn.id = `num-card-${val.replace(/[^a-zA-Z0-9%]/g, "")}`;
+                btn.className = "bg-slate-900 border-2 border-slate-800 hover:border-indigo-500 rounded-2xl py-4 flex flex-col items-center justify-center font-extrabold text-sm sm:text-base text-white tracking-wide active:scale-95 transition-all cursor-pointer hover:shadow-lg hover:shadow-indigo-500/5";
+                btn.innerText = val;
+                btn.onclick = () => auditItemAction(val);
+                grid.appendChild(btn);
+            });
+        }
+
+        // Helper to label placeholders on targets list
+        function getPlaceholderCategory(val) {
+            if (val.includes('%')) {
+                return "Rate";
+            } else if (val.includes('year') || val.includes('month')) {
+                return "Term";
+            } else {
+                return "Amount";
+            }
+        }
+
+        function renderVerificationChecklist() {
+            const holder = document.getElementById('checklist-holder');
+            if (!holder) return;
+            holder.innerHTML = "";
+
+            levelCorrectTargets.forEach((target) => {
+                const badge = document.createElement('div');
+                badge.id = `checklist-badge-${target.replace(/[^a-zA-Z0-9%]/g, "")}`;
+                
+                if (levelCompletedMatches.includes(target)) {
+                    badge.className = "bg-emerald-950 border border-emerald-500 text-emerald-400 font-bold px-3 py-1.5 rounded-full text-xs flex items-center gap-1.5 transition-all scale-[1.02]";
+                    badge.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${target}`;
+                } else {
+                    badge.className = "bg-slate-950 border border-slate-800 text-slate-500 font-bold px-3 py-1.5 rounded-full text-xs flex items-center gap-1.5 transition-all";
+                    badge.innerHTML = `<i class="fa-solid fa-lock text-slate-600"></i> ${getPlaceholderCategory(target)} 🔒`;
+                }
+                holder.appendChild(badge);
+            });
+        }
+
+        // --- ACTIVE INTERACTIVE AUDITING ACTIONS ---
+        function auditItemAction(numberValue) {
+            const targetCleanId = numberValue.replace(/[^a-zA-Z0-9%]/g, "");
+            const cardBtn = document.getElementById(`num-card-${targetCleanId}`);
+
+            if (levelCorrectTargets.includes(numberValue)) {
+                // CORRECT TARGET MATCH!
+                if (levelCompletedMatches.includes(numberValue)) {
+                    showToast("This item has already been certified!", "fa-circle-check");
+                    return;
+                }
+
+                CabinetAudio.playMatchSuccess();
+
+                // Add to match list
+                levelCompletedMatches.push(numberValue);
+
+                // Glow style update on target card
+                if (cardBtn) {
+                    cardBtn.className = "bg-emerald-950 border-2 border-emerald-500 rounded-2xl py-4 flex flex-col items-center justify-center font-extrabold text-sm sm:text-base text-emerald-400 tracking-wide correct-pop transition-all cursor-not-allowed";
+                    cardBtn.disabled = true;
+                }
+
+                // Re-render checklist item badges
+                renderVerificationChecklist();
+
+                // Check level completion
+                verifyLevelConcludeStatus();
+
+            } else {
+                // INCORRECT SELECTION MISTAKE!
+                auditMistakes++;
+                CabinetAudio.playBuzzerWarning();
+
+                // Error shake on card
+                if (cardBtn) {
+                    cardBtn.classList.add('error-shake', 'border-rose-500', 'text-rose-500');
+                    setTimeout(() => {
+                        cardBtn.classList.remove('error-shake', 'border-rose-500', 'text-rose-500');
+                    }, 400);
+                }
+
+                showToast("Audit Discrepancy Warning! Spoken values do not match.", "fa-triangle-exclamation");
+            }
+        }
+
+        function verifyLevelConcludeStatus() {
+            const statusIndicator = document.getElementById('active-checker-status');
+            const statusBubble = document.getElementById('player-status-bubble');
+
+            if (levelCompletedMatches.length === levelCorrectTargets.length) {
+                // Level Audit Clear!
+                CabinetAudio.playAuditCertified();
+
+                // Show success sales face
+                triggerSVGSuccessExpression();
+
+                if (statusIndicator) {
+                    statusIndicator.innerText = `Audit verified & certified!`;
+                    statusIndicator.className = "text-[9px] text-emerald-400 font-bold transition-all uppercase tracking-widest";
+                }
+
+                if (statusBubble) {
+                    statusBubble.innerHTML = `<span class="text-emerald-400 font-bold block text-[10px] tracking-wider mb-0.5">Audit Clearance Complete:</span> "Thank you! All values match my sales record perfectly."`;
+                }
+
+                showToast("Account Certified!", "fa-shield-check");
+
+                // Proceed level transition timer
+                setTimeout(() => {
+                    successfulAudits++;
+                    activeIdx++;
+
+                    updateHUDStats();
+                    loadCustomerLevel();
+                }, 3000);
+            } else {
+                // Targets remaining
+                const remaining = levelCorrectTargets.length - levelCompletedMatches.length;
+                if (statusIndicator) {
+                    statusIndicator.innerText = `${remaining} targets pending verification...`;
+                }
+            }
+        }
+
+        // --- ORAL SPEAKING TEXT-TO-SPEECH READERS ---
+        function playCustomerAudio() {
+            if (!('speechSynthesis' in window)) return;
+            const data = levelsPool[activeIdx];
+
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(data.spokenStatement);
+            utterance.lang = 'en-US';
+            utterance.rate = speakingTempo;
+
+            // Simple mouth-flap simulation timer
+            utterance.onstart = () => {
+                let count = 0;
+                
+                const statusBubble = document.getElementById('player-status-bubble');
+                if (statusBubble) {
+                    statusBubble.innerText = `"Listening to active audit readout statement..."`;
+                }
+
+                const mouthTimer = setInterval(() => {
+                    const mouth = document.getElementById('client-mouth');
+                    if (!mouth || window.speechSynthesis.speaking === false) {
+                        clearInterval(mouthTimer);
+                        // Reset mouth expression
+                        if (mouth) mouth.setAttribute('d', "M42,66 Q50,62 58,66");
+                        return;
+                    }
+                    mouth.setAttribute('d', count % 2 === 0 ? "M44,61 C44,56 56,56 56,61 C56,66 44,66 44,61 Z" : "M42,66 Q50,62 58,66");
+                    count++;
+                }, 160);
+            };
+
+            utterance.onend = () => {
+                const statusBubble = document.getElementById('player-status-bubble');
+                if (statusBubble && levelCompletedMatches.length !== levelCorrectTargets.length) {
+                    statusBubble.innerText = `"Statement complete. Select spoken numbers from matrix board above."`;
+                }
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function toggleAudioSpeed() {
+            const label = document.getElementById('speed-label');
+            if (label) {
+                if (speakingTempo === 0.95) {
+                    speakingTempo = 0.7;
+                    label.innerText = "Slow 🐢";
+                    showToast("Speech rate adjusted to Slow", "fa-sliders");
+                } else {
+                    speakingTempo = 0.95;
+                    label.innerText = "Normal";
+                    showToast("Speech rate adjusted to Normal", "fa-sliders");
+                }
+            }
+        }
+
+        function toggleTranscriptionBox() {
+            transcriptionVisible = !transcriptionVisible;
+            const holder = document.getElementById('transcription-holder-panel');
+            const btn = document.getElementById('transcription-toggle-btn');
+
+            if (holder && btn) {
+                if (transcriptionVisible) {
+                    holder.classList.remove('hidden');
+                    btn.className = "bg-emerald-600 text-slate-950 border border-emerald-500 text-[10px] font-black px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1.5 uppercase shadow-md shadow-emerald-600/10";
+                    showToast("Transcription assistance activated", "fa-highlighter");
+                } else {
+                    holder.classList.add('hidden');
+                    btn.className = "bg-slate-950 hover:bg-slate-800 border border-slate-800 text-[10px] text-emerald-400 hover:text-emerald-300 font-black px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1.5 uppercase";
+                    showToast("Transcription assistance deactivated", "fa-eye-slash");
+                }
+            }
+        }
+
+        // --- SYSTEM HUD UPDATES ---
+        function updateHUDStats() {
+            const totalAssigned = successfulAudits + auditMistakes;
+            const accuracyVal = totalAssigned === 0 ? 100 : Math.round((successfulAudits / totalAssigned) * 100);
+            
+            const element = document.getElementById('player-score-xp');
+            if (element) {
+                element.innerText = `${successfulAudits * 100} XP`;
+                
+                if (accuracyVal >= 85) {
+                    element.className = "text-3xl font-black text-emerald-400 tracking-tight tech-hud";
+                } else if (accuracyVal >= 65) {
+                    element.className = "text-3xl font-black text-amber-400 tracking-tight tech-hud";
+                } else {
+                    element.className = "text-3xl font-black text-rose-500 tracking-tight tech-hud";
+                }
+            }
+        }
+
+        function concludeSystemsShift() {
+            const totalAssigned = successfulAudits + auditMistakes;
+            const finalRating = totalAssigned === 0 ? 100 : Math.round((successfulAudits / totalAssigned) * 100);
+
+            const finalCompletedVal = document.getElementById('final-completed-val');
+            if (finalCompletedVal) {
+                finalCompletedVal.innerText = `${successfulAudits} / ${levelsPool.length}`;
+            }
+            const finalXpVal = document.getElementById('final-xp-val');
+            if (finalXpVal) {
+                finalXpVal.innerText = `${successfulAudits * 100} XP`;
+            }
+
+            const modal = document.getElementById('evaluation-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+            }
+        }
+
+        // --- UTILITY TOAST NOTIFICATIONS ---
+        function showToast(message, icon) {
+            const toast = document.getElementById('system-hud-toast');
+            const msgNode = document.getElementById('toast-message');
+            const iconNode = document.getElementById('toast-icon');
+
+            if (toast && msgNode && iconNode) {
+                msgNode.innerText = message;
+                iconNode.className = `fa-solid ${icon} text-emerald-400 text-sm`;
+
+                toast.style.transform = "translateY(0px)";
+                toast.style.opacity = "1";
+
+                setTimeout(() => {
+                    toast.style.transform = "translateY(-100px)";
+                    toast.style.opacity = "0";
+                }, 2500);
+            }
+        }
+
+        function shuffleDatabase(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function restartSystemsShift() {
+            const modal = document.getElementById('evaluation-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+            }
+            activeIdx = 0;
+            successfulAudits = 0;
+            auditMistakes = 0;
+
+            shuffleDatabase(levelsPool);
+            updateHUDStats();
+            loadCustomerLevel();
+        }
+
+        // --- ONBOARDING ACTIONS ---
+        function openHelpModal() {
+            const modal = document.getElementById('tutorial-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+            }
+        }
+
+        function closeHelpModal() {
+            localStorage.setItem('esol_auto_scanner_onboarding', 'completed');
+            const modal = document.getElementById('tutorial-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+            }
+            restartSystemsShift();
+        }
+    </script>
+</body>
+</html>
